@@ -1,16 +1,207 @@
-html {
-  font-size: 15px;
-  min-height: 100%;
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-2: #1c2430;
+  --border: #2a323d;
+
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+
+  --accent: #f0883e;
+  --accent-dark: #d9711f;
+  --accent-contrast: #0d1117;
+
+  --gold: #d4a72c;
+
+  --status-pending: #8b949e;
+  --status-progress: #58a6ff;
+  --status-done: #3fb950;
+  --status-cancel: #f85149;
+
+  --radius: 8px;
 }
+
+html, body { height: 100%; }
 
 body {
-  margin-bottom: 60px;
+  margin: 0;
+  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: 15px;
 }
 
-.table td, .table th {
-  vertical-align: middle;
+.mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; }
+
+h1, h2, h3, h4, h5 { color: var(--text); font-weight: 700; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-dark); text-decoration: underline; }
+
+/* ---------------------------------------------------------------------
+   Estructura general: sidebar fija + área principal
+   --------------------------------------------------------------------- */
+.app-shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 236px;
+  flex-shrink: 0;
+  background: #0a0d12;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 22px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
 }
 
-.navbar-brand {
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 4px 8px 22px 8px;
+}
+.sidebar-brand i { color: var(--accent); font-size: 1.3rem; }
+
+.sidebar-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: .92rem;
+  transition: background-color .12s ease, color .12s ease;
+}
+.sidebar-link i { font-size: 1rem; width: 18px; text-align: center; margin-right: 4px; }
+.sidebar-brand i, .sidebar-logout i, .sidebar-user i { margin-right: 6px; }
+.sidebar-link:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.sidebar-link.active { background: var(--surface-2); color: var(--accent); border-left: 2px solid var(--accent); padding-left: 8px; }
+
+.sidebar-footer { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+
+.sidebar-user { display: flex; align-items: center; gap: 10px; padding: 0 8px 12px 8px; }
+.sidebar-user i { font-size: 1.7rem; color: #4b5563; }
+.sidebar-user-name { color: var(--text); font-size: .78rem; word-break: break-all; }
+
+.badge-admin {
+  display: inline-block;
+  margin-top: 3px;
+  background: rgba(212, 167, 44, .18);
+  border: 1px solid rgba(212, 167, 44, .4);
+  color: var(--gold);
+  font-size: .66rem;
   font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 4px;
 }
+
+.sidebar-logout {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  font-size: .88rem;
+  cursor: pointer;
+}
+.sidebar-logout:hover { background: rgba(248, 81, 73, .12); border-color: rgba(248, 81, 73, .4); color: var(--status-cancel); }
+
+/* ---------------------------------------------------------------------
+   Área principal
+   --------------------------------------------------------------------- */
+.main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 30px;
+}
+.topbar-title { font-weight: 600; font-size: 1rem; color: var(--text); }
+
+.content { flex: 1; padding: 26px 30px; }
+
+.app-footer { text-align: center; color: #4b5563; font-size: .82rem; padding: 14px; }
+
+/* ---------------------------------------------------------------------
+   Componentes de Bootstrap re-temados (sin tocar los .cshtml)
+   --------------------------------------------------------------------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.bg-light { background-color: var(--surface) !important; border: 1px solid var(--border); }
+.text-muted { color: var(--text-muted) !important; }
+
+.table { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.table > :not(caption) > * > * { background-color: transparent; border-bottom-color: var(--border); color: var(--text); }
+.table thead th { background: var(--surface-2); color: var(--text-muted); font-weight: 600; font-size: .82rem; border-bottom: 1px solid var(--border); }
+.table-striped > tbody > tr:nth-of-type(odd) > * { background-color: rgba(255,255,255,.02); }
+.table-hover > tbody > tr:hover > * { background-color: var(--surface-2); }
+
+.badge { border-radius: 5px !important; padding: .38em .7em !important; font-weight: 600 !important; font-size: .74rem !important; }
+.badge.bg-info { background-color: rgba(88, 166, 255, .15) !important; color: var(--status-progress) !important; border: 1px solid rgba(88, 166, 255, .35); }
+.badge.bg-secondary { background-color: rgba(139, 148, 158, .15) !important; color: var(--text-muted) !important; border: 1px solid rgba(139, 148, 158, .35); }
+
+.btn { border-radius: 6px; font-weight: 600; font-size: .88rem; }
+
+.btn-primary { --bs-btn-bg: var(--accent); --bs-btn-border-color: var(--accent); --bs-btn-color: var(--accent-contrast);
+  --bs-btn-hover-bg: var(--accent-dark); --bs-btn-hover-border-color: var(--accent-dark); --bs-btn-hover-color: var(--accent-contrast);
+  --bs-btn-active-bg: var(--accent-dark); --bs-btn-active-border-color: var(--accent-dark); --bs-btn-focus-shadow-rgb: 240, 136, 62; }
+
+.btn-outline-primary { --bs-btn-color: var(--accent); --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-bg: var(--accent); --bs-btn-hover-border-color: var(--accent); --bs-btn-hover-color: var(--accent-contrast);
+  --bs-btn-active-bg: var(--accent-dark); --bs-btn-active-border-color: var(--accent-dark); }
+
+.btn-outline-secondary { --bs-btn-color: var(--text-muted); --bs-btn-border-color: var(--border);
+  --bs-btn-hover-bg: var(--surface-2); --bs-btn-hover-border-color: var(--border); --bs-btn-hover-color: var(--text); }
+
+.btn-secondary { --bs-btn-bg: var(--surface-2); --bs-btn-border-color: var(--border); --bs-btn-color: var(--text);
+  --bs-btn-hover-bg: var(--border); --bs-btn-hover-border-color: var(--border); --bs-btn-hover-color: var(--text); }
+
+.btn-outline-danger { --bs-btn-color: var(--status-cancel); --bs-btn-border-color: var(--status-cancel);
+  --bs-btn-hover-bg: var(--status-cancel); --bs-btn-hover-border-color: var(--status-cancel); }
+
+.btn-outline-warning { --bs-btn-color: var(--gold); --bs-btn-border-color: var(--gold);
+  --bs-btn-hover-bg: var(--gold); --bs-btn-hover-border-color: var(--gold); --bs-btn-hover-color: var(--accent-contrast); }
+
+.btn-link { color: var(--accent); }
+
+.alert-success { background: rgba(63, 185, 80, .12); border: 1px solid rgba(63, 185, 80, .35); color: var(--status-done); }
+.alert-danger { background: rgba(248, 81, 73, .12); border: 1px solid rgba(248, 81, 73, .35); color: var(--status-cancel); }
+.btn-close { filter: invert(1) grayscale(100%) brightness(1.6); }
+
+.form-control, .form-select, textarea.form-control {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.form-control:focus, .form-select:focus {
+  background-color: var(--surface);
+  color: var(--text);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 .2rem rgba(240, 136, 62, .18);
+}
+.form-control::placeholder { color: #4b5563; }
+label { color: var(--text-muted); font-weight: 500; font-size: .88rem; }
+
+.pagination .page-link { background: var(--surface); border-color: var(--border); color: var(--text-muted); }
+.pagination .page-link:hover { background: var(--surface-2); color: var(--text); }
+.pagination .page-item.active .page-link { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+.pagination .page-item.disabled .page-link { background: var(--surface); color: #3a4350; border-color: var(--border); }
+
+dl.row dt { color: var(--text-muted); font-weight: 600; }
+dl.row dd { color: var(--text); }
