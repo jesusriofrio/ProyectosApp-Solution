@@ -1,0 +1,23 @@
+@model TareaViewModel
+@{
+    ViewData["Title"] = "Detalle de la tarea";
+}
+
+<h1>@Model.Titulo</h1>
+<dl class="row">
+    <dt class="col-sm-2">Proyecto</dt>
+    <dd class="col-sm-10">@Model.ProyectoNombre</dd>
+    <dt class="col-sm-2">Descripción</dt>
+    <dd class="col-sm-10">@(Model.Descripcion ?? "-")</dd>
+    <dt class="col-sm-2">Prioridad</dt>
+    <dd class="col-sm-10"><span class="badge bg-secondary">@Model.Prioridad</span></dd>
+    <dt class="col-sm-2">Estado</dt>
+    <dd class="col-sm-10"><span class="badge bg-info text-dark">@Model.Estado</span></dd>
+    <dt class="col-sm-2">Fecha límite</dt>
+    <dd class="col-sm-10">@(Model.FechaLimite?.ToShortDateString() ?? "-")</dd>
+    <dt class="col-sm-2">Asignado a</dt>
+    <dd class="col-sm-10">@(Model.AsignadoA ?? "-")</dd>
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+<a asp-action="Index" class="btn btn-secondary">Volver al listado</a>

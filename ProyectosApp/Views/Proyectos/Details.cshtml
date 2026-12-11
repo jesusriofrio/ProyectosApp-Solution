@@ -1,0 +1,24 @@
+@model ProyectoViewModel
+@{
+    ViewData["Title"] = "Detalle del proyecto";
+}
+
+<h1>@Model.Nombre</h1>
+<dl class="row">
+    <dt class="col-sm-2">Descripción</dt>
+    <dd class="col-sm-10">@(Model.Descripcion ?? "-")</dd>
+    <dt class="col-sm-2">Estado</dt>
+    <dd class="col-sm-10"><span class="badge bg-info text-dark">@Model.Estado</span></dd>
+    <dt class="col-sm-2">Fecha inicio</dt>
+    <dd class="col-sm-10">@Model.FechaInicio.ToShortDateString()</dd>
+    <dt class="col-sm-2">Fecha fin</dt>
+    <dd class="col-sm-10">@(Model.FechaFin?.ToShortDateString() ?? "-")</dd>
+</dl>
+
+<h3>Tareas de este proyecto (@Model.TotalTareas)</h3>
+<p>
+    <a asp-controller="Tareas" asp-action="Index" asp-route-proyectoId="@Model.Id" class="btn btn-sm btn-outline-primary">Ver todas las tareas de este proyecto</a>
+</p>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+<a asp-action="Index" class="btn btn-secondary">Volver al listado</a>

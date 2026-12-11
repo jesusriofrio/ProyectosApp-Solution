@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="p-4 mb-4 bg-light rounded-3">
+    <h1 class="display-6">Gestión de Proyectos y Tareas</h1>
+    <p class="lead">Aplicación ASP.NET Core MVC con CRUD completo, autenticación por roles y API complementaria.</p>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Proyectos</h5>
+                <p class="display-5">@ViewBag.TotalProyectos</p>
+                <a asp-controller="Proyectos" asp-action="Index" class="btn btn-outline-primary">Ver proyectos</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Tareas totales</h5>
+                <p class="display-5">@ViewBag.TotalTareas</p>
+                <a asp-controller="Tareas" asp-action="Index" class="btn btn-outline-primary">Ver tareas</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Tareas pendientes</h5>
+                <p class="display-5">@ViewBag.TareasPendientes</p>
+                <a asp-controller="Tareas" asp-action="Index" asp-route-estado="Pendiente" class="btn btn-outline-warning">Ver pendientes</a>
+            </div>
+        </div>
+    </div>
+</div>

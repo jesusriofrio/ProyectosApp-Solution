@@ -1,0 +1,20 @@
+@model ProyectoViewModel
+@{
+    ViewData["Title"] = "Eliminar proyecto";
+}
+
+<h1 class="text-danger">Eliminar proyecto</h1>
+<p>¿Seguro que deseas eliminar el siguiente proyecto? Esta acción también eliminará sus @Model.TotalTareas tarea(s) asociada(s).</p>
+
+<dl class="row">
+    <dt class="col-sm-2">Nombre</dt>
+    <dd class="col-sm-10">@Model.Nombre</dd>
+    <dt class="col-sm-2">Estado</dt>
+    <dd class="col-sm-10">@Model.Estado</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
