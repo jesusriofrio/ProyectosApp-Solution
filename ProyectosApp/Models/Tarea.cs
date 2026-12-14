@@ -11,6 +11,7 @@ namespace ProyectosApp.Models
         [Required]
         [StringLength(150)]
         public string Titulo { get; set; } = string.Empty;
+        public string Tema { get; set; } = string.Empty;
 
         [StringLength(1000)]
         public string? Descripcion { get; set; }
