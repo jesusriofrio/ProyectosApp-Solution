@@ -31,5 +31,6 @@ namespace ProyectosApp.Models
 
         [ForeignKey(nameof(ProyectoId))]
         public Proyecto? Proyecto { get; set; }
+        public ICollection<Entrega> Entregas { get; set; } = new List<Entrega>();
     }
 }

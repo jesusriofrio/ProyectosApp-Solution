@@ -1,0 +1,132 @@
+@model IEnumerable<ProyectosApp.Models.Tarea>
+@{
+    ViewData["Title"] = "Mis Tareas";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Mis Tareas Asignadas</h1>
+
+    <!-- Mensajes de éxito o error -->
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Exito"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No tienes tareas asignadas por el momento.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Tema / Título</th>
+                        <th>Proyecto</th>
+                        <th>Fecha Límite</th>
+                        <th>Estado</th>
+                        <th>Nota y Feedback</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tarea in Model)
+                    {
+                        var entrega = tarea.Entregas?.FirstOrDefault();
+                        <tr>
+                            <td>
+                                <strong>@tarea.Tema</strong><br />
+                                <small class="text-muted">@tarea.Titulo</small>
+                            </td>
+                            <td>@tarea.Proyecto?.Nombre</td>
+                            <td>@tarea.FechaLimite?.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (entrega == null)
+                                {
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                }
+                                else if (entrega.Nota == null)
+                                {
+                                    <span class="badge bg-info text-dark">Entregado</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Calificado</span>
+                                }
+                            </td>
+                            <td>
+                                @if (entrega?.Nota != null)
+                                {
+                                    <strong class="text-success">@entrega.Nota / 10</strong>
+                                    <br />
+                                    <!-- Mostrar comentarios del Admin si existen -->
+                                    @if (!string.IsNullOrEmpty(entrega.ComentariosAdmin))
+                                    {
+                                        <div class="mt-1 p-2 bg-dark border border-secondary rounded small" style="max-width: 250px;">
+                                            <i class="bi bi-quote"></i> @entrega.ComentariosAdmin
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>
+                                @if (entrega == null)
+                                {
+                                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalSubir-@tarea.Id">
+                                        <i class="bi bi-cloud-arrow-up"></i> Subir Entrega
+                                    </button>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Entregas" asp-action="Descargar" asp-route-id="@entrega.Id" class="btn btn-sm btn-outline-light">
+                                        <i class="bi bi-file-earmark-text"></i> Ver mi archivo
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+
+                        <!-- Modal para subir archivo -->
+                        @if (entrega == null)
+                        {
+                            <div class="modal fade" id="modalSubir-@tarea.Id" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content bg-dark text-white border-secondary">
+                                        <form asp-controller="Entregas" asp-action="Subir" method="post" enctype="multipart/form-data">
+                                            <input type="hidden" name="tareaId" value="@tarea.Id" />
+                                            <div class="modal-header border-secondary">
+                                                <h5 class="modal-title">Subir entrega: @tarea.Tema</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p class="text-muted small">Formatos permitidos: .pdf, .docx, .pptx, .zip (Máx. 50 MB)</p>
+                                                <input class="form-control bg-dark text-white border-secondary" type="file" name="archivo" accept=".pdf,.docx,.pptx,.zip" required />
+                                            </div>
+                                            <div class="modal-footer border-secondary">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                <button type="submit" class="btn btn-primary">Subir Archivo</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
