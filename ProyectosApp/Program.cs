@@ -3,16 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using ProyectosApp.Data;
 using ProyectosApp.Models;
 using ProyectosApp.Services;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ---------------------------------------------------------------------
-// Cadena de conexión: NUNCA hardcodeada. Se toma de appsettings.json /
-// appsettings.{Environment}.json, de "dotnet user-secrets" en desarrollo,
-// o de la variable de entorno ConnectionStrings__DefaultConnection
-// (la forma estándar en que ASP.NET Core lee configuración desde el entorno,
-// usada en docker-compose.yml).
-// ---------------------------------------------------------------------
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 if (string.IsNullOrWhiteSpace(connectionString))
 {
@@ -25,7 +19,6 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-// ASP.NET Core Identity + roles, respaldado por el mismo DbContext.
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     {
         options.SignIn.RequireConfirmedAccount = false;
@@ -43,17 +36,26 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
-    options.Cookie.HttpOnly = true;                         // No accesible desde JavaScript
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // Solo se envía sobre HTTPS/TLS
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 
-// Capa de servicios (lógica de negocio desacoplada de los controladores)
 builder.Services.AddScoped<IProyectoService, ProyectoService>();
 builder.Services.AddScoped<ITareaService, TareaService>();
 
 builder.Services.AddControllersWithViews();
 
-// Health checks para orquestadores (Kubernetes liveness/readiness probes, etc.)
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "ProyectosApp API",
+        Version = "v1",
+        Description = "API REST complementaria para gestión de tareas y entregas"
+    });
+});
+
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<ApplicationDbContext>();
 
@@ -65,13 +67,26 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+    
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "ProyectosApp API v1");
+        c.RoutePrefix = "swagger";
+    });
+}
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseAuthentication(); // ¿Quién eres? (middleware de autenticación)
-app.UseAuthorization();  // ¿Qué puedes hacer? (middleware de autorización)
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapHealthChecks("/health");
 
@@ -79,7 +94,6 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// Aplica migraciones pendientes y siembra roles/usuario admin/datos de ejemplo.
 using (var scope = app.Services.CreateScope())
 {
     await SeedData.InitializeAsync(scope.ServiceProvider);
@@ -87,5 +101,4 @@ using (var scope = app.Services.CreateScope())
 
 app.Run();
 
-// Expone la clase Program para que el proyecto de pruebas pueda referenciarla si hiciera falta.
 public partial class Program { }

@@ -15,10 +15,21 @@ namespace ProyectosApp.Services
         }
 
         public async Task<(List<Tarea> Items, int TotalCount)> GetPagedAsync(
-            string? search, int? proyectoId, EstadoTarea? estado, PrioridadTarea? prioridad,
-            string? sortOrder, int pageNumber, int pageSize)
+            string? search,
+            int? proyectoId,
+            EstadoTarea? estado,
+            PrioridadTarea? prioridad,
+            string? sortOrder,
+            int pageNumber,
+            int pageSize,
+            string? asignadoA = null)
         {
             var query = _context.Tareas.Include(t => t.Proyecto).AsQueryable();
+
+            if (!string.IsNullOrEmpty(asignadoA))
+            {
+                query = query.Where(t => t.AsignadoA == asignadoA);
+            }
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -63,8 +74,13 @@ namespace ProyectosApp.Services
         public Task<Tarea?> GetByIdAsync(int id) =>
             _context.Tareas.FirstOrDefaultAsync(t => t.Id == id);
 
-        public Task<Tarea?> GetWithProyectoAsync(int id) =>
-            _context.Tareas.Include(t => t.Proyecto).FirstOrDefaultAsync(t => t.Id == id);
+        public async Task<Tarea?> GetWithProyectoAsync(int id)
+        {
+            return await _context.Tareas
+                .Include(t => t.Proyecto)
+                .Include(t => t.Entregas)
+                .FirstOrDefaultAsync(t => t.Id == id);
+        }
 
         public async Task CreateAsync(Tarea tarea)
         {
@@ -83,7 +99,9 @@ namespace ProyectosApp.Services
             var tarea = await _context.Tareas.FindAsync(id);
             if (tarea != null)
             {
-                _context.Tareas.Remove(tarea);
+              
+                tarea.IsDeleted = true;
+                _context.Tareas.Update(tarea);
                 await _context.SaveChangesAsync();
             }
         }

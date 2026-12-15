@@ -228,6 +228,57 @@ namespace ProyectosApp.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("ProyectosApp.Models.Entrega", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ComentariosAdmin")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Extension")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime?>("FechaCalificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaEnvio")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NombreArchivoOriginal")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<decimal?>("Nota")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("RutaArchivoServidor")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("TareaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TareaId");
+
+                    b.ToTable("Entregas", (string)null);
+                });
+
             modelBuilder.Entity("ProyectosApp.Models.Proyecto", b =>
                 {
                     b.Property<int>("Id")
@@ -248,6 +299,9 @@ namespace ProyectosApp.Migrations
 
                     b.Property<DateTime>("FechaInicio")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
@@ -281,11 +335,18 @@ namespace ProyectosApp.Migrations
                     b.Property<DateTime?>("FechaLimite")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Prioridad")
                         .HasColumnType("int");
 
                     b.Property<int>("ProyectoId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Tema")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Titulo")
                         .IsRequired()
@@ -350,6 +411,17 @@ namespace ProyectosApp.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ProyectosApp.Models.Entrega", b =>
+                {
+                    b.HasOne("ProyectosApp.Models.Tarea", "Tarea")
+                        .WithMany("Entregas")
+                        .HasForeignKey("TareaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tarea");
+                });
+
             modelBuilder.Entity("ProyectosApp.Models.Tarea", b =>
                 {
                     b.HasOne("ProyectosApp.Models.Proyecto", "Proyecto")
@@ -364,6 +436,11 @@ namespace ProyectosApp.Migrations
             modelBuilder.Entity("ProyectosApp.Models.Proyecto", b =>
                 {
                     b.Navigation("Tareas");
+                });
+
+            modelBuilder.Entity("ProyectosApp.Models.Tarea", b =>
+                {
+                    b.Navigation("Entregas");
                 });
 #pragma warning restore 612, 618
         }

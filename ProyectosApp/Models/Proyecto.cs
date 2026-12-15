@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ProyectosApp.Models
 {
-    // Entidad "padre" de la relación 1:N (Proyecto -> Tareas)
     public class Proyecto
     {
         public int Id { get; set; }
@@ -22,7 +21,7 @@ namespace ProyectosApp.Models
 
         public EstadoProyecto Estado { get; set; } = EstadoProyecto.Planificado;
 
-        // Navegación: un proyecto tiene muchas tareas
         public ICollection<Tarea> Tareas { get; set; } = new List<Tarea>();
+        public bool IsDeleted { get; set; } = false;
     }
 }

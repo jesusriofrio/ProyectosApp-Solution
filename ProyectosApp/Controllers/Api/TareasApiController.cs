@@ -5,9 +5,7 @@ using ProyectosApp.Services;
 
 namespace ProyectosApp.Controllers.Api
 {
-    // API complementaria tipo REST que devuelve JSON (application/json),
-    // a diferencia de las vistas MVC que devuelven HTML. Demuestra el uso
-    // completo de verbos HTTP (GET/POST/PUT/PATCH/DELETE) y códigos de estado.
+    
     [ApiController]
     [Route("api/tareas")]
     [Authorize]
@@ -20,15 +18,17 @@ namespace ProyectosApp.Controllers.Api
             _tareaService = tareaService;
         }
 
-        // GET api/tareas?proyectoId=1&estado=Pendiente
         [HttpGet]
         public async Task<IActionResult> Get([FromQuery] int? proyectoId, [FromQuery] EstadoTarea? estado)
         {
-            var (items, _) = await _tareaService.GetPagedAsync(null, proyectoId, estado, null, null, 1, 100);
+            string? filtroAsignado = User.IsInRole("Admin") ? null : User.Identity?.Name;
+
+            var (items, _) = await _tareaService.GetPagedAsync(
+                null, proyectoId, estado, null, null, 1, 100, filtroAsignado);
+
             return Ok(items); // 200 OK
         }
 
-        // GET api/tareas/5
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -36,18 +36,15 @@ namespace ProyectosApp.Controllers.Api
             return tarea is null ? NotFound() : Ok(tarea); // 404 / 200
         }
 
-        // POST api/tareas  (body: application/json)
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] Tarea tarea)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState); // 400
 
             await _tareaService.CreateAsync(tarea);
-            // 201 Created + cabecera Location apuntando al nuevo recurso
             return CreatedAtAction(nameof(GetById), new { id = tarea.Id }, tarea);
         }
 
-        // PUT api/tareas/5  (reemplazo completo del recurso)
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] Tarea tarea)
         {
@@ -58,7 +55,6 @@ namespace ProyectosApp.Controllers.Api
             return NoContent(); // 204
         }
 
-        // PATCH api/tareas/5/estado  (actualización parcial: solo el estado)
         [HttpPatch("{id:int}/estado")]
         public async Task<IActionResult> CambiarEstado(int id, [FromBody] EstadoTarea nuevoEstado)
         {
@@ -70,7 +66,6 @@ namespace ProyectosApp.Controllers.Api
             return Ok(tarea); // 200
         }
 
-        // DELETE api/tareas/5 -> solo Admin
         [HttpDelete("{id:int}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)

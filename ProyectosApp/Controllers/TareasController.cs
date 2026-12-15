@@ -17,7 +17,6 @@ namespace ProyectosApp.Controllers
             _tareaService = tareaService;
         }
 
-        // GET /Tareas?search=&proyectoId=&estado=&prioridad=&sortOrder=&page=
         [HttpGet]
         public async Task<IActionResult> Index(
             [FromQuery] string? search,
