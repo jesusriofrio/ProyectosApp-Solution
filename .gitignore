@@ -1,6 +1,25 @@
+# Archivos de compilación
 bin/
 obj/
 .vs/
 .vscode/
 *.user
+
+# Variables de entorno (secretos)
 .env
+.env.local
+
+# Configuración local sensible
+appsettings.Development.json
+
+# Archivos subidos por usuarios
+ArchivosSubidos/
+ProyectosApp/ArchivosSubidos/
+
+# Base de datos local
+*.db
+*.mdf
+*.ldf
+
+# Logs
+*.log
